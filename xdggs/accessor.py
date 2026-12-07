@@ -79,7 +79,10 @@ class DGGSAccessor:
               coordinate containing cell ids, and which has all the grid
               metadata. The ``name`` parameter defaults to ``"cell_ids"``.
 
-            If not passed, will try to infer the convention in the order listed here.
+            If omitted, xdggs tries "xdggs", "zarr", and "cf", in that order.
+            Pass a convention explicitly when you know which metadata to use.
+            For example, use ``ds.dggs.decode(convention="zarr")`` for a dataset
+            with Zarr DGGS group metadata instead of inferring from its coordinates.
         index_options, **index_kwargs : dict, optional
             Additional options to forward to the index.
 
