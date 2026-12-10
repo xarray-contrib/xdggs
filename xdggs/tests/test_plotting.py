@@ -182,6 +182,21 @@ def test_colorize(data, params, expected):
             plotting.MapWithControls,
             id="1d-custom-name",
         ),
+        pytest.param(
+            xr.DataArray(
+                [0, 1],
+                coords={
+                    "cell_ids": ("cells", [10, 26]),
+                    "longitude": ("cells", [0.0, 90.0]),
+                    "latitude": ("cells", [0.0, 45.0]),
+                },
+                dims="cells",
+            ).dggs.decode(
+                {"grid_name": "healpix", "level": 1, "indexing_scheme": "nested"}
+            ),
+            plotting.MapWithControls,
+            id="1d-with-lon-lat-coords",
+        ),
     ),
 )
 def test_explore(arr, expected_type):

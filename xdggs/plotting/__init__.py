@@ -169,7 +169,7 @@ def explore(
 
     columns = {cell_id_coord.name: cell_ids}
     columns.update(
-        {coord: obj.variables[coord].data for coord in coords if coord in obj.coords}
+        {coord: obj.coords[coord].data for coord in coords if coord in obj.coords}
     )
 
     if ("longitude" in coords and "longitude" not in obj.coords) or (
