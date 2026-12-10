@@ -170,7 +170,7 @@ jobs:
           persist-credentials: false
 
       - name: Run zizmor
-        uses: zizmorcore/zizmor-action@v0.7.1
+        uses: zizmorcore/zizmor-action@v0.9.2
 
   actions-lockfile:
     name: Check actions lockfile
