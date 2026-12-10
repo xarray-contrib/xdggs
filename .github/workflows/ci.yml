@@ -81,7 +81,7 @@ jobs:
           cache-key: ${{ needs.cache-pixi-lock.outputs.cache-key }}
 
       - name: setup environment
-        uses: prefix-dev/setup-pixi@v0.11.2
+        uses: prefix-dev/setup-pixi@v0.11.3
         with:
           environments: "${{ matrix.env }}"
           pixi-version: ${{ needs.cache-pixi-lock.outputs.pixi-version }}
@@ -137,7 +137,7 @@ jobs:
           cache-key: ${{ needs.cache-pixi-lock.outputs.cache-key }}
 
       - name: setup environment
-        uses: prefix-dev/setup-pixi@v0.11.2
+        uses: prefix-dev/setup-pixi@v0.11.3
         with:
           environments: "${{ matrix.env }}"
           pixi-version: ${{ needs.cache-pixi-lock.outputs.pixi-version }}
