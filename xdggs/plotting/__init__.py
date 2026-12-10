@@ -168,8 +168,12 @@ def explore(
     colors = colorize(normalized_data, colorize_params)
 
     columns = {cell_id_coord.name: cell_ids}
+    if isinstance(obj, xr.Dataset):
+        variables = obj.variables
+    else:
+        variables = obj.coords.variables
     columns.update(
-        {coord: obj.variables[coord].data for coord in coords if coord in obj.coords}
+        {coord: variables[coord].data for coord in coords if coord in variables}
     )
 
     if ("longitude" in coords and "longitude" not in obj.coords) or (

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.1 (_unreleased_)
+
+- Support extracting additional coordinates from `DataArray` objects in `explore` ({pull}`289`)
+
 ## 0.7.0 (2026-09-29)
 
 :::{note}
