@@ -3,6 +3,7 @@
 ## 0.7.1 (_unreleased_)
 
 - Support extracting additional coordinates from `DataArray` objects in `explore` ({pull}`289`)
+- Support alignment and integer or list `isel` for the healpix MOC index ({pull}`291`)
 
 ## 0.7.0 (2026-09-29)
 
