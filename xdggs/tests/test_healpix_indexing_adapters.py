@@ -76,3 +76,27 @@ class TestMocRangesIndexingAdapter:
         expected = array._replace_data(array._index.isel(indexer))
 
         np.testing.assert_equal(actual._index.ranges(), expected._index.ranges())
+
+    @pytest.mark.parametrize("indexer", [3, -1, np.int64(20)])
+    def test_getitem_integer(self, array, indexer):
+        cell_ids = array._index.cell_ids()
+
+        actual = array[BasicIndexer((indexer,))]
+
+        assert np.ndim(actual) == 0
+        assert actual == cell_ids[indexer]
+
+    @pytest.mark.parametrize(
+        "indexer",
+        [np.array([0, 5, 7], dtype="int64"), np.array([-3, -1], dtype="int64")],
+    )
+    def test_oindex_get_integer_array(self, array, indexer):
+        cell_ids = array._index.cell_ids()
+
+        actual = array.oindex[OuterIndexer((indexer,))]
+
+        np.testing.assert_equal(actual.get_duck_array(), cell_ids[indexer])
+
+    def test_getitem_integer_out_of_bounds(self, array):
+        with pytest.raises(IndexError, match="out of bounds"):
+            array[BasicIndexer((array.shape[0],))]

@@ -71,8 +71,20 @@ class MocRangesIndexingAdapter(IndexingAdapter):
                 f"MOC range array has exactly one dimension, but got indexer: {indexer}"
             )
 
-        slice_ = indexer.tuple[0]
-        return self._replace_data(self._index.isel(slice_))
+        key = indexer.tuple[0]
+        if isinstance(key, (int, np.integer)):
+            # a single position returns that cell id as a 0-d array
+            position = int(key)
+            if position < 0:
+                position += self._index.size
+            if not 0 <= position < self._index.size:
+                raise IndexError(
+                    f"index {int(key)} is out of bounds for size {self._index.size}"
+                )
+            cell_ids = self._index.isel(slice(position, position + 1)).cell_ids()
+            return np.asarray(cell_ids[0])
+
+        return self._replace_data(self._index.isel(key))
 
     def _oindex_set(self, indexer: OuterIndexer, value: Any) -> None:
         raise TypeError("setting values is not supported on MOC range arrays")

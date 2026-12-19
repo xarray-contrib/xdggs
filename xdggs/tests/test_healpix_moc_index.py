@@ -235,6 +235,7 @@ class TestHealpixMocIndex:
             np.array([-4, -3, -2], dtype="int64"),
             np.array([12, 13, 14, 15, 16], dtype="uint64"),
             np.array([1, 2, 3, 4, 5], dtype="uint32"),
+            [1, 2, 3, 4, 5],
         ),
     )
     @pytest.mark.parametrize(
@@ -282,6 +283,61 @@ class TestHealpixMocIndex:
         assert actual.nbytes == expected.nbytes
         assert actual.chunksizes == expected.chunksizes
         np.testing.assert_equal(actual._index.cell_ids(), expected._index.cell_ids())
+
+    @pytest.mark.parametrize("indexer", [0, -1, np.int64(3)])
+    def test_isel_scalar(self, indexer):
+        from healpix_geo.nested import RangeMOCIndex
+
+        grid_info = healpix.HealpixInfo(level=1, indexing_scheme="nested")
+        cell_ids = np.arange(12 * 4**grid_info.level, dtype="uint64")
+        index = healpix.HealpixMocIndex(
+            RangeMOCIndex.from_cell_ids(grid_info.level, cell_ids),
+            dim="cells",
+            name="cell_ids",
+            grid_info=grid_info,
+            chunksizes={"cells": None},
+        )
+
+        # a scalar drops the dimension, so there is no index left
+        assert index.isel({"cells": indexer}) is None
+
+    def test_equals_exclude(self):
+        from healpix_geo.nested import RangeMOCIndex
+
+        grid_info = healpix.HealpixInfo(level=1, indexing_scheme="nested")
+        cell_ids = np.arange(12 * 4**grid_info.level, dtype="uint64")
+        index = healpix.HealpixMocIndex(
+            RangeMOCIndex.from_cell_ids(grid_info.level, cell_ids),
+            dim="cells",
+            name="cell_ids",
+            grid_info=grid_info,
+            chunksizes={"cells": None},
+        )
+
+        assert index.equals(index, exclude=frozenset())
+        assert index.equals(index, exclude=None)
+
+    def test_dataset_arithmetic_and_isel(self):
+        ds = xr.Dataset(
+            {"a": ("cells", np.arange(16.0)), "b": ("cells", np.ones(16))},
+            coords={
+                "cell_ids": (
+                    "cells",
+                    np.arange(16, dtype="uint64"),
+                    {"grid_name": "healpix", "level": 4, "indexing_scheme": "nested"},
+                )
+            },
+        ).dggs.decode(index_kind="moc")
+
+        ratio = (ds.a - ds.b) / (ds.a + ds.b)
+        np.testing.assert_allclose(
+            ratio.values, (np.arange(16.0) - 1) / (np.arange(16.0) + 1)
+        )
+
+        assert ds.isel(cells=0).sizes == {}
+        assert int(ds.isel(cells=0).cell_ids) == 0
+        assert ds.isel(cells=[0, 1]).sizes == {"cells": 2}
+        assert ds.isel(cells=slice(0, 1)).squeeze().sizes == {}
 
     @pytest.mark.parametrize(
         "chunks",

@@ -255,8 +255,12 @@ class HealpixMocIndex(xr.Index):
             chunksizes=chunksizes,
         )
 
-    def equals(self, other: Self) -> bool:
-        """compare two instances of MOC-based indexes"""
+    def equals(self, other: Self, *, exclude=None) -> bool:
+        """compare two instances of MOC-based indexes
+
+        ``exclude`` is accepted for compatibility with xarray's alignment and
+        ignored, as the index has a single dimension.
+        """
         if not isinstance(other, type(self)):
             return False
 
@@ -439,6 +443,12 @@ class HealpixMocIndex(xr.Index):
             A new Index object or ``None``.
         """
         indexer = indexers[self._dim]
+        if not isinstance(indexer, slice):
+            if np.ndim(indexer) == 0:
+                # a scalar drops the dimension, so there is no index left
+                return None
+            indexer = np.asarray(indexer)
+
         if isinstance(indexer, np.ndarray):
             if np.isdtype(indexer.dtype, "signed integer"):
                 indexer = np.where(indexer >= 0, indexer, self.size + indexer).astype(
