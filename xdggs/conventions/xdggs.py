@@ -1,4 +1,5 @@
 import copy
+import warnings
 from collections.abc import Hashable
 from typing import Any
 
@@ -38,14 +39,8 @@ class Xdggs(Convention):
             )
         [dim] = var.dims
 
-        if grid_info is None:
-            grid_info = copy.deepcopy(var.attrs)
-        elif isinstance(grid_info, DGGSInfo):
-            # TODO: avoid serializing / deserializing cycle
-            grid_info = grid_info.to_dict()
-
         try:
-            grid_name = grid_info["grid_name"]
+            grid_name = var.attrs["grid_name"]
         except KeyError:
             raise DecoderError(
                 "xdggs convention: no grid name found (`grid_name`)."
@@ -56,9 +51,45 @@ class Xdggs(Convention):
             raise DecoderError(f"xdggs convention: unknown grid name: {grid_name}")
         index_cls = GRID_REGISTRY[grid_name]
 
-        var_ = var.copy(deep=False)
-        var_.attrs = grid_info
-        index = index_cls.from_variables({name: var_}, options=index_options)
+        info_cls = getattr(index_cls, "_info_cls", None)
+        if info_cls is None:
+            warnings.warn(
+                DeprecationWarning(
+                    f"The index implementation for grid {name!r} does not declare its info class."
+                    " This will be required in the future."
+                )
+            )
+            # infer info class
+            import inspect
+
+            module = inspect.getmodule(index_cls)
+            info_cls_candidates = [
+                obj
+                for name, obj in inspect.getmembers(module)
+                if name.endswith("Info") and name != "DGGSInfo"
+            ]
+            if len(info_cls_candidates) != 1:
+                raise DecoderError(
+                    f"xdggs convention: failed to infer the grid info class for grid {name!r}."
+                    " Please ask the implementing library to declare it explicitly."
+                )
+            info_cls = info_cls_candidates[0]
+
+        if grid_info is None:
+            try:
+                grid_info = info_cls.from_dict(copy.deepcopy(var.attrs))
+            except TypeError as e:
+                raise DecoderError(
+                    "xdggs convention: failed to interpret the variable metadata"
+                ) from e
+        elif not isinstance(grid_info, DGGSInfo):
+            raise DecoderError(
+                f"xdggs convention: invalid type for `grid_info`: {type(grid_info)}"
+            )
+
+        index = index_cls(
+            var.data, name=name, dim=dim, grid_info=grid_info, **index_options
+        )
 
         return ds.assign_coords(xr.Coordinates.from_xindex(index))
 

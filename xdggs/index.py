@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Hashable, Mapping
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, ClassVar
 
 import numpy as np
 import numpy.typing as npt
@@ -20,6 +20,8 @@ if TYPE_CHECKING:
 
 
 class DGGSIndex(Index):
+    _info_cls: ClassVar[type[DGGSInfo]]
+
     _dim: str
     _index: xr.Index
 

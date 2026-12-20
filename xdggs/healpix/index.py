@@ -1,5 +1,5 @@
 from collections.abc import Mapping
-from typing import Any, Self
+from typing import Any, ClassVar, Self
 
 import pandas as pd
 import xarray as xr
@@ -14,6 +14,8 @@ from xdggs.utils import _extract_cell_id_variable, register_dggs
 
 @register_dggs("healpix")
 class HealpixIndex(DGGSIndex):
+    _info_cls: ClassVar[type[DGGSInfo]] = HealpixInfo
+
     def __init__(
         self,
         cell_ids: Any,
@@ -80,7 +82,7 @@ class HealpixIndex(DGGSIndex):
         options_ = dict(options)
         dim = options_.pop("dim", var_dim)
 
-        grid_info = HealpixInfo.from_dict(var.attrs)
+        grid_info = cls._info_cls.from_dict(var.attrs)
 
         return cls(var.data, dim=dim, name=name, grid_info=grid_info, **options_)
 

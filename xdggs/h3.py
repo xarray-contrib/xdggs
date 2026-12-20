@@ -214,6 +214,7 @@ class H3Info(DGGSInfo):
 
 @register_dggs("h3")
 class H3Index(DGGSIndex):
+    _info_cls: ClassVar[type[DGGSInfo]] = H3Info
     _grid: DGGSInfo
 
     def __init__(
